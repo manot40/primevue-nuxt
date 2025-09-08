@@ -57,7 +57,6 @@ export default defineNuxtModule<ModuleOptions>({
 
     nuxt.options.runtimeConfig.public.primevue = { ...moduleOptions, ...registered };
 
-    //nuxt.options.build.transpile.push('nuxt');
     nuxt.options.build.transpile.push('primevue');
 
     if (hasTheme) {
@@ -78,6 +77,14 @@ export default defineNuxtModule<ModuleOptions>({
             PrimeVueResolver({
               components: moduleOptions.components,
               directives: moduleOptions.directives,
+              resolve: (meta: MetaType) => {
+                registeredStyles.push({
+                  ...meta,
+                  name: `${meta.name}Style`,
+                  as: `${meta.as}Style`,
+                  from: `${meta.from}/style`,
+                });
+              },
             }),
           ],
         },
@@ -92,11 +99,8 @@ export default defineNuxtModule<ModuleOptions>({
         new Map(registeredStyles?.map((m: MetaType) => [m.name, m])).values()
       );
 
-      const uniqueStyle = uniqueRegisteredStyles?.[0]?.as;
-
-      return `
-import { useRuntimeConfig } from '#imports';
-${uniqueRegisteredStyles?.map((style: MetaType) => `import ${style.as} from '${style.from}';`).join('\n')}
+      return `import { useRuntimeConfig } from '#imports';
+${uniqueRegisteredStyles?.map((style) => `import ${style.as} from '${style.from}';`).join('\n')}
 ${
   hasTheme
     ? `import { Theme } from '@primeuix/styled';
@@ -114,18 +118,18 @@ const styleProps = {
 }
 const styles = [
     ${registered.injectStylesAsString.join('')},
-    ${uniqueRegisteredStyles?.map((item: MetaType) => `${item.as} && ${item.as}.getStyleSheet ? ${item.as}.getStyleSheet(undefined, styleProps) : ''`).join(',')}
+    ${uniqueRegisteredStyles?.map((item) => `${item.as} && ${item.as}.getStyleSheet ? ${item.as}.getStyleSheet(undefined, styleProps) : ''`).join(',')}
 ].join('');
 
 ${hasTheme ? `Theme.setTheme(${importTheme?.as} || options?.theme)` : ''}
 
 const themes = ${
-        !hasTheme
+        options?.theme === 'none'
           ? `[]`
           : `
 [
-    ${`${uniqueStyle} && ${uniqueStyle}.getCommonThemeStyleSheet ? ${uniqueStyle}.getCommonThemeStyleSheet(undefined, styleProps) : ''`},
-    ${uniqueRegisteredStyles?.map((item: MetaType) => `${item.as} && ${item.as}.getThemeStyleSheet ? ${item.as}.getThemeStyleSheet(undefined, styleProps) : ''`).join(',')}
+    ${`${uniqueRegisteredStyles[0]?.as} && ${uniqueRegisteredStyles[0]?.as}.getCommonThemeStyleSheet ? ${uniqueRegisteredStyles[0]?.as}.getCommonThemeStyleSheet(undefined, styleProps) : ''`},
+    ${uniqueRegisteredStyles?.map((item) => `${item.as} && ${item.as}.getThemeStyleSheet ? ${item.as}.getThemeStyleSheet(undefined, styleProps) : ''`).join(',')}
 ].join('');`
       }
 

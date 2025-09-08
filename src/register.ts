@@ -61,7 +61,7 @@ function registerComponents(resolvePath: PathResolver, moduleOptions: ModuleOpti
       global: true,
     };
 
-    if (moduleOptions.autoImport) addComponent(opt);
+    if (!moduleOptions.autoImport) addComponent(opt);
 
     return { ..._item, ...opt };
   });
@@ -88,7 +88,7 @@ function registerComposables(resolvePath: PathResolver, moduleOptions: ModuleOpt
   const items: MetaType[] = registerItems(composables, options, { composables });
 
   return items.map((item: MetaType) => {
-    const name = item.name!; //Utils.object.getName(item, options);
+    const name = item.name!;
     const opt = {
       ...item,
       name,
@@ -180,7 +180,7 @@ function registerInjectStylesAsStringToTop(moduleOptions: ModuleOptions) {
   /** @todo - Remove `cssLayerOrder` */
   return [
     Utils.object.createStyleAsString(
-      moduleOptions.cssLayerOrder ? `@layer ${moduleOptions.cssLayerOrder}` : '',
+      moduleOptions.cssLayerOrder ? `@layer ${moduleOptions.cssLayerOrder}` : undefined,
       { name: 'layer-order' }
     ),
   ];
@@ -194,11 +194,7 @@ export function register(moduleOptions: ModuleOptions) {
   const components = registerComponents(resolvePath, moduleOptions);
   const directives = registerDirectives(resolvePath, moduleOptions);
   const composables = registerComposables(resolvePath, moduleOptions);
-  const registered = {
-    components,
-    directives,
-    composables,
-  };
+  const registered = { components, directives, composables };
   const services = registerServices(resolvePath, registered);
   const styles = registerStyles(resolvePath, registered, moduleOptions);
   const injectStylesAsString = registerInjectStylesAsString(moduleOptions);

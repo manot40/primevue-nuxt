@@ -12,7 +12,7 @@ export const Utils = {
     getPath(fn: PathResolver | undefined, options: ResolvePathOptions) {
       return isFunction(fn) ? fn(options) : options.from;
     },
-    createStyleAsString(css: string, options = { name: '' }) {
+    createStyleAsString(css: string | undefined, options = { name: '' }) {
       const { name, ...rest } = options;
 
       return createStyleAsString(css, { 'data-primevue-style-id': name, ...rest });

@@ -20,8 +20,9 @@ export default defineNitroPlugin(async (nitroApp) => {
     html.head.push(styles);
     html.head.push(themes);
 
-    if (stylesToTop.trim()) {
-      html.head.unshift(stylesToTop);
-    }
+    const isStyleArray = Array.isArray(stylesToTop) && stylesToTop.length > 0;
+    const isStyleString = typeof stylesToTop == 'string' && !!stylesToTop.trim();
+
+    if (isStyleArray || isStyleString) html.head.unshift(stylesToTop);
   });
 });
