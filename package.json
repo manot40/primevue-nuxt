@@ -2,7 +2,7 @@
   "type": "module",
   "name": "@manot40/primevue-nuxt",
   "license": "MIT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": "manot40/primevue-nuxt",
   "description": "PrimeVue Nuxt Module with TailwindCSS fix",
   "main": "./dist/module.mjs",
